@@ -114,7 +114,7 @@ function drawMinimap(ctx, state, w, h) {
   ctx.restore();
 }
 
-function drawHud(ctx, state, w, h, muted) {
+function drawHud(ctx, state, w, h, muted, speedOverride = null) {
   const player = state.cars.find((c) => c.isPlayer);
   // Top-left: lap + position.
   panel(ctx, 12, 12, 208, 64);
@@ -126,9 +126,12 @@ function drawHud(ctx, state, w, h, muted) {
   // Top-right: mute button.
   panel(ctx, w - 148, 12, 136, 30);
   text(ctx, muted ? 'SUARA: OFF' : 'SUARA: ON', w - 80, 18, 15, PALETTE.hudText, 'bold', 'center');
-  // Bottom-left: speed, big and orange-yellow.
+  // Bottom-left: speed, big and orange-yellow. On the results screen the
+  // race is over, so the readout is 0 (the world keeps simulating behind
+  // the table, but the car is no longer racing).
+  const shownSpeed = speedOverride ?? player.speed;
   panel(ctx, 12, h - 76, 190, 64);
-  text(ctx, `${Math.round(player.speed)}`, 24, h - 72, 40, '#ffb300');
+  text(ctx, `${Math.round(shownSpeed)}`, 24, h - 72, 40, '#ffb300');
   text(ctx, 'km/jam', 118, h - 44, 16, PALETTE.hudMuted);
   drawMinimap(ctx, state, w, h);
   // "FINISH!" banner while the field finishes up.
@@ -260,7 +263,7 @@ export function drawScreen(ctx, state, screen, w, h, opts) {
     return;
   }
   if (screen === SCREEN_RESULTS) {
-    drawHud(ctx, state, w, h, opts.muted);
+    drawHud(ctx, state, w, h, opts.muted, 0);
     drawResults(ctx, state, w, h);
     return;
   }
